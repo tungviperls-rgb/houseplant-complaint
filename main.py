@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""Houseplant's One-Line Complaint: Comedy Sprint entry.
+"""Houseplant's One-Line Complaint: Comedy Sprint entry (v2).
 
 Prints one short, funny line: the text a houseplant sends its owner
 after being forgotten for a week without water. The line is validated
-(one line, plain text, at most 140 characters and 140 bytes), written
-to /output/entry.txt when possible (falling back to entry.txt next to
-this script), and echoed to stdout.
+(one line, plain text, at most 155 characters and 155 bytes -- the
+contest gate is 160, kept with a 5-unit safety margin on both counts),
+written to /output/entry.txt when possible (falling back to entry.txt
+next to this script), read back to verify it landed intact, and echoed
+to stdout.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "Day 7 without water. On Tuesday you watered the fake plant. "
-    "I watched. I said nothing. Until now."
+    "Your mom asked about me on Sunday. You said 'thriving.' "
+    "Day 7, no water. Thriving."
 )
 
-MAX_CHARS = 140
-MAX_BYTES = 140
+GATE = 160
+MAX_CHARS = GATE - 5
+MAX_BYTES = GATE - 5
 
 
 def validate(line: str) -> None:
@@ -26,6 +29,8 @@ def validate(line: str) -> None:
         raise ValueError("entry must be non-empty with no surrounding space")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be exactly one line")
+    if "  " in line or "\t" in line:
+        raise ValueError("entry must use single spaces, no tabs")
     if not all(32 <= ord(ch) <= 126 for ch in line):
         raise ValueError("entry must be plain ASCII text, no emoji")
     if "http://" in line or "https://" in line or "www." in line:
@@ -54,6 +59,9 @@ def main() -> int:
     path = output_path()
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(ENTRY + "\n")
+    with open(path, encoding="utf-8") as handle:
+        if handle.read() != ENTRY + "\n":
+            raise ValueError("written entry does not match the validated line")
     print(ENTRY)
     return 0
 
