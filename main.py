@@ -6,7 +6,7 @@ after being forgotten for a week without water. The line is validated
 (one line, plain ASCII text, at most 155 characters and 155 bytes --
 the contest gate is 160, kept with a 5-unit safety margin on both
 counts), written to /output/entry.txt when possible (falling back to
-entry.txt beside the script), read back to verify it landed intact,
+entry.txt next to this script), read back to verify it landed intact,
 and echoed to stdout.
 """
 
