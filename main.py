@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Houseplant's One-Line Complaint: Comedy Sprint entry (v2).
+"""Houseplant's One-Line Complaint: Comedy Sprint entry (v3).
 
 Prints one short, funny line: the text a houseplant sends its owner
 after being forgotten for a week without water. The line is validated
-(one line, plain text, at most 155 characters and 155 bytes -- the
-contest gate is 160, kept with a 5-unit safety margin on both counts),
-written to /output/entry.txt when possible (falling back to entry.txt
-next to this script), read back to verify it landed intact, and echoed
-to stdout.
+(one line, plain ASCII text, at most 155 characters and 155 bytes --
+the contest gate is 160, kept with a 5-unit safety margin on both
+counts), written to /output/entry.txt when possible (falling back to
+entry.txt beside the script), read back to verify it landed intact,
+and echoed to stdout.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "Your mom asked about me on Sunday. You said 'thriving.' "
-    "Day 7, no water. Thriving."
+    "You brought home a new plant, named him Kevin, and said "
+    "'meet your brother.' Day 7, no water. He's next."
 )
 
 GATE = 160
@@ -54,14 +54,29 @@ def output_path() -> str:
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
 
 
-def main() -> int:
-    validate(ENTRY)
-    path = output_path()
+def write_entry(path: str) -> None:
+    """Write the entry to path and read it back to verify it landed."""
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(ENTRY + "\n")
     with open(path, encoding="utf-8") as handle:
         if handle.read() != ENTRY + "\n":
             raise ValueError("written entry does not match the validated line")
+
+
+def main() -> int:
+    validate(ENTRY)
+    path = output_path()
+    try:
+        write_entry(path)
+    except OSError:
+        # /output looked writable but the write failed (full disk, race):
+        # fall back to entry.txt beside the script instead of crashing.
+        fallback = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "entry.txt"
+        )
+        if fallback == path:
+            raise
+        write_entry(fallback)
     print(ENTRY)
     return 0
 
